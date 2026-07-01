@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Code Review Exercise — Scala</title>
+<style>
+  :root { --fg:#1a1a1a; --bg:#fafafa; --accent:#2b6cb0; --muted:#666; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 860px; margin: 2rem auto; padding: 0 1.5rem 4rem;
+    color: var(--fg); background: var(--bg); line-height: 1.55;
+  }
+  h1 { color: var(--accent); }
+  h2 { margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; }
+  pre { background: #f0f0f0; padding: .85rem 1rem; border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+  ul, ol { margin: .25rem 0 .75rem 1.25rem; }
+  .toolbar {
+    position: sticky; top: 0; background: var(--bg); padding: .75rem 0;
+    border-bottom: 1px solid #ddd; display: flex; gap: .75rem; align-items: center; z-index: 10;
+  }
+  button {
+    background: var(--accent); color: white; border: 0; padding: .55rem 1rem;
+    border-radius: 6px; font-size: .95rem; cursor: pointer;
+  }
+  button:hover { background: #1f5689; }
+  .status { color: var(--muted); font-size: .9rem; }
+  .meta { color: var(--muted); font-size: .9rem; margin-top: -.25rem; }
+  .note {
+    background: #ebf4ff; border-left: 4px solid var(--accent); padding: .6rem .9rem;
+    border-radius: 4px; margin: 1rem 0; font-size: .95rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button id="copyBtn" type="button">Copy the code + brief</button>
+  <span class="status" id="status">Copies this exercise as Markdown</span>
+</div>
+
+<h1>Code Review Exercise — Scala</h1>
+<p class="meta">Target language: Scala (2.13). Time-box: ~30 minutes. Pair-review format.</p>
+
+<div class="note">
+  <strong>Tooling.</strong> Use whatever you'd normally reach for — including AI assistants and docs.
+  We care about how you reason about someone else's code: what you'd block a merge on, what you'd
+  merely suggest, and why.
+</div>
+
+<h2>The task</h2>
+<p>
+  A colleague opened a pull request with the <code>OrderProcessor</code> below. It computes an order
+  total with an optional discount code and VAT, plus two helpers. It compiles. Review it as you would a
+  real PR:
+</p>
+<ol>
+  <li><strong>Correctness</strong> — what's actually wrong? Which of these would you block the merge on?</li>
+  <li><strong>Performance</strong> — anything that scales badly?</li>
+  <li><strong>Readability &amp; idiomaticity</strong> — what would you rewrite to be clearer or more idiomatic Scala?</li>
+</ol>
+<p>
+  Prioritise: not every remark is equally important. Be ready to justify each point, and to sketch how
+  you'd rewrite at least one method.
+</p>
+
+<h2>The code under review</h2>
+<pre><code>import scala.collection.mutable.ListBuffer
+
+object OrderProcessor {
+
+  case class Item(name: String, price: Double, qty: Int)
+
+  // Returns the final total for an order, applying an optional discount code and VAT.
+  def process(items: java.util.List[Item], code: String): Double = {
+    var t = 0.0
+    var i = 0
+    while (i &lt;= items.size) {
+      val it = items.get(i)
+      t = t + it.price * it.qty
+      i = i + 1
+    }
+    if (code != null &amp;&amp; code == "SAVE10") {
+      t = t - t * 0.1
+    }
+    t = t + t * 0.22
+    t
+  }
+
+  // Returns the distinct names of items priced above `threshold`.
+  def namesOver(items: List[Item], threshold: Double): List[String] = {
+    var result = ListBuffer[String]()
+    for (it &lt;- items) {
+      if (it.price &gt; threshold) {
+        if (!result.contains(it.name)) {
+          result += it.name
+        }
+      }
+    }
+    result.toList
+  }
+
+  // Returns the price of the named item.
+  def priceOf(items: List[Item], name: String): Double = {
+    val found = items.find(x =&gt; x.name == name)
+    if (found.isEmpty) throw new RuntimeException("not found")
+    found.get.price
+  }
+}
+</code></pre>
+
+<script>
+(() => {
+  'use strict';
+
+  const payload = `# Code Review Exercise — Scala (2.13)
+
+Time-box: ~30 minutes. Pair-review format.
+
+**Tooling.** Use whatever you'd normally reach for, including AI. We care about how you reason about someone else's code: what you'd block a merge on, what you'd merely suggest, and why.
+
+## The task
+
+A colleague opened a PR with the \`OrderProcessor\` below. It computes an order total with an optional discount code and VAT, plus two helpers. It compiles. Review it as a real PR:
+
+1. **Correctness** — what's actually wrong? Which would you block the merge on?
+2. **Performance** — anything that scales badly?
+3. **Readability & idiomaticity** — what would you rewrite to be clearer or more idiomatic Scala?
+
+Prioritise; be ready to justify each point and to sketch a rewrite of at least one method.
+
+## The code under review
+
+\`\`\`scala
+import scala.collection.mutable.ListBuffer
+
+object OrderProcessor {
+
+  case class Item(name: String, price: Double, qty: Int)
+
+  // Returns the final total for an order, applying an optional discount code and VAT.
+  def process(items: java.util.List[Item], code: String): Double = {
+    var t = 0.0
+    var i = 0
+    while (i <= items.size) {
+      val it = items.get(i)
+      t = t + it.price * it.qty
+      i = i + 1
+    }
+    if (code != null && code == "SAVE10") {
+      t = t - t * 0.1
+    }
+    t = t + t * 0.22
+    t
+  }
+
+  // Returns the distinct names of items priced above \`threshold\`.
+  def namesOver(items: List[Item], threshold: Double): List[String] = {
+    var result = ListBuffer[String]()
+    for (it <- items) {
+      if (it.price > threshold) {
+        if (!result.contains(it.name)) {
+          result += it.name
+        }
+      }
+    }
+    result.toList
+  }
+
+  // Returns the price of the named item.
+  def priceOf(items: List[Item], name: String): Double = {
+    val found = items.find(x => x.name == name)
+    if (found.isEmpty) throw new RuntimeException("not found")
+    found.get.price
+  }
+}
+\`\`\`
+`;
+
+  const btn = document.getElementById('copyBtn');
+  const status = document.getElementById('status');
+  const flash = (msg, ok = true) => {
+    status.textContent = msg;
+    status.style.color = ok ? '#2f855a' : '#c53030';
+    setTimeout(() => { status.style.color = ''; status.textContent = 'Copies this exercise as Markdown'; }, 2500);
+  };
+  const fallbackCopy = (text) => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+    document.body.removeChild(ta); return ok;
+  };
+  btn.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(payload); flash('Copied. Paste into editor / chat.');
+      } else if (fallbackCopy(payload)) { flash('Copied (fallback).'); }
+      else { flash('Copy failed. Browser blocked clipboard access.', false); }
+    } catch (err) {
+      if (fallbackCopy(payload)) { flash('Copied (fallback).'); }
+      else { flash('Copy failed: ' + err.message, false); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

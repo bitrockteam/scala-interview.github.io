@@ -14,8 +14,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { webcrypto as crypto } from 'node:crypto';
 
-const SRC = 'interviewer.src.html';
-const OUT = 'interviewer.html';
+// Encrypt any source -> output pair. Defaults to the finance-tracker interviewer page.
+//   node scripts/encrypt-interviewer.mjs [src] [out]
+//   node scripts/encrypt-interviewer.mjs review-key.src.html review-key.html
+const SRC = process.argv[2] || 'interviewer.src.html';
+const OUT = process.argv[3] || 'interviewer.html';
 const ITER = 200_000; // PBKDF2 iterations — brute-force cost knob
 
 const password = process.env.INTERVIEWER_PASSWORD;
