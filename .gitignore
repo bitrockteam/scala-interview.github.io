@@ -40,3 +40,7 @@ com_crashlytics_export_strings.xml
 crashlytics.properties
 crashlytics-build.properties
 fabric.properties
+
+# Interviewer answer key — PLAINTEXT. Never commit to this public repo.
+# Only the encrypted interviewer.html (ciphertext) is safe to publish.
+interviewer.src.html
